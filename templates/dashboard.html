@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Meesho Optimizer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Dashboard</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Users</h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">{{ stats.total_users }}</h2>
+                        <p class="text-muted mb-0">Total Users</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success fs-6">{{ stats.active_users }}</span>
+                        <p class="text-muted mb-0 small">Active</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="/users" class="btn btn-sm btn-outline-primary">View All Users</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-body">
+                <h5 class="card-title text-success">Companies</h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">{{ stats.total_companies }}</h2>
+                        <p class="text-muted mb-0">Total Companies</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success fs-6">{{ stats.active_companies }}</span>
+                        <p class="text-muted mb-0 small">Active</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="/companies" class="btn btn-sm btn-outline-success">View All Companies</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h5 class="card-title text-warning">API Tokens</h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">{{ stats.total_tokens }}</h2>
+                        <p class="text-muted mb-0">Total Tokens</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success fs-6">{{ stats.active_tokens }}</span>
+                        <p class="text-muted mb-0 small">Active</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="/tokens" class="btn btn-sm btn-outline-warning">View All Tokens</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">System Overview</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Status:</strong> <span class="badge bg-success">Operational</span></p>
+                <p class="mb-2"><strong>Bot:</strong> Meesho Optimizer</p>
+                <p class="mb-0"><strong>Database:</strong> PostgreSQL (Connected)</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
