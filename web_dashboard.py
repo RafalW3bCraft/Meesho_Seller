@@ -1,35 +1,65 @@
-import asyncio
 from datetime import datetime
 from flask import Flask, render_template, jsonify
-from sqlalchemy import select, func
-from database.database import get_session, init_db
-from database.models import User, Company, ApiToken, Employee, Account
+from sqlalchemy import create_engine, select, func
+from sqlalchemy.orm import sessionmaker, Session
+from contextlib import contextmanager
+import os
+
+from database.models import Base, User, Company, ApiToken, Employee, Account
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
 
+DATABASE_URL = os.getenv('DATABASE_URL', '')
+sync_engine = None
+SyncSessionLocal = None
 
-def run_async(coro):
+def init_sync_db():
+    global sync_engine, SyncSessionLocal
+    
+    db_url = DATABASE_URL.replace('postgresql://', 'postgresql+psycopg2://')
+    
+    if '?' in db_url:
+        base_url, params = db_url.split('?', 1)
+        param_dict = {}
+        for param in params.split('&'):
+            if '=' in param:
+                key, value = param.split('=', 1)
+                param_dict[key] = value
+        
+        param_dict.pop('channel_binding', None)
+        
+        remaining_params = '&'.join([f"{k}={v}" for k, v in param_dict.items()])
+        db_url = base_url if not remaining_params else f"{base_url}?{remaining_params}"
+    
+    sync_engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=3600)
+    SyncSessionLocal = sessionmaker(bind=sync_engine)
+    
+    Base.metadata.create_all(sync_engine)
+
+@contextmanager
+def get_sync_session():
+    session = SyncSessionLocal()
     try:
-        loop = asyncio.get_event_loop()
-    except RuntimeError:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-    return loop.run_until_complete(coro)
+        yield session
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
 
-
-async def get_dashboard_stats():
-    async with get_session() as session:
-        total_users = await session.scalar(select(func.count(User.id)))
-        active_users = await session.scalar(
+def get_dashboard_stats():
+    with get_sync_session() as session:
+        total_users = session.scalar(select(func.count(User.id)))
+        active_users = session.scalar(
             select(func.count(User.id)).where(User.is_active == True)
         )
-        total_companies = await session.scalar(select(func.count(Company.id)))
-        active_companies = await session.scalar(
+        total_companies = session.scalar(select(func.count(Company.id)))
+        active_companies = session.scalar(
             select(func.count(Company.id)).where(Company.is_active == True)
         )
-        total_tokens = await session.scalar(select(func.count(ApiToken.id)))
-        active_tokens = await session.scalar(
+        total_tokens = session.scalar(select(func.count(ApiToken.id)))
+        active_tokens = session.scalar(
             select(func.count(ApiToken.id)).where(ApiToken.is_active == True)
         )
         
@@ -42,60 +72,52 @@ async def get_dashboard_stats():
             'active_tokens': active_tokens or 0,
         }
 
-
-async def get_all_users():
-    async with get_session() as session:
-        result = await session.execute(
+def get_all_users():
+    with get_sync_session() as session:
+        result = session.execute(
             select(User).order_by(User.created_at.desc())
         )
         return result.scalars().all()
 
-
-async def get_all_companies():
-    async with get_session() as session:
-        result = await session.execute(
+def get_all_companies():
+    with get_sync_session() as session:
+        result = session.execute(
             select(Company).order_by(Company.created_at.desc())
         )
         return result.scalars().all()
 
-
-async def get_all_tokens():
-    async with get_session() as session:
-        result = await session.execute(
+def get_all_tokens():
+    with get_sync_session() as session:
+        result = session.execute(
             select(ApiToken, Company)
             .join(Company, ApiToken.company_id == Company.id)
             .order_by(ApiToken.created_at.desc())
         )
         return result.all()
 
-
 def mask_token(token: str) -> str:
     if len(token) <= 12:
         return '*' * len(token)
     return f"{token[:8]}...{token[-4:]}"
 
-
 @app.route('/')
 def dashboard():
-    stats = run_async(get_dashboard_stats())
+    stats = get_dashboard_stats()
     return render_template('dashboard.html', stats=stats)
-
 
 @app.route('/users')
 def users():
-    users_list = run_async(get_all_users())
+    users_list = get_all_users()
     return render_template('users.html', users=users_list)
-
 
 @app.route('/companies')
 def companies():
-    companies_list = run_async(get_all_companies())
+    companies_list = get_all_companies()
     return render_template('companies.html', companies=companies_list)
-
 
 @app.route('/tokens')
 def tokens():
-    tokens_list = run_async(get_all_tokens())
+    tokens_list = get_all_tokens()
     tokens_data = []
     
     for token, company in tokens_list:
@@ -111,12 +133,10 @@ def tokens():
     
     return render_template('tokens.html', tokens=tokens_data)
 
-
 @app.route('/api/stats')
 def api_stats():
-    stats = run_async(get_dashboard_stats())
+    stats = get_dashboard_stats()
     return jsonify(stats)
-
 
 @app.template_filter('datetime')
 def format_datetime(value):
@@ -126,19 +146,16 @@ def format_datetime(value):
         return value.strftime('%Y-%m-%d %H:%M:%S')
     return str(value)
 
-
 @app.template_filter('status_badge')
 def status_badge(is_active):
     return 'success' if is_active else 'secondary'
-
 
 @app.template_filter('status_text')
 def status_text(is_active):
     return 'Active' if is_active else 'Inactive'
 
-
 if __name__ == '__main__':
     print("Initializing database connection...")
-    run_async(init_db())
+    init_sync_db()
     print("Starting Flask web dashboard on http://0.0.0.0:5000")
     app.run(host='0.0.0.0', port=5000, debug=True)

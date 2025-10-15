@@ -5,3 +5,11 @@ sqlalchemy>=2.0.0
 cryptography>=44.0.0
 flask
 python-dotenv
+aiogram
+aiohttp
+asyncpg
+cryptography
+flask
+python-dotenv
+sqlalchemy
+psycopg2-binary

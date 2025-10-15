@@ -18,7 +18,6 @@ body {
     flex: 1;
 }
 
-/* Navigation */
 .navbar-brand {
     font-size: 1.5rem;
     letter-spacing: 0.5px;
@@ -28,7 +27,6 @@ body {
     font-weight: 600;
 }
 
-/* Cards */
 .card {
     border-radius: 10px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -51,7 +49,6 @@ body {
     border-top: 1px solid #e9ecef;
 }
 
-/* Statistics Cards */
 .card h2 {
     font-size: 2.5rem;
     font-weight: 700;
@@ -63,7 +60,6 @@ body {
     padding: 0.5rem 0.75rem;
 }
 
-/* Tables */
 .table {
     font-size: 0.95rem;
 }
@@ -92,19 +88,16 @@ body {
     color: #d63384;
 }
 
-/* Badges */
 .badge {
     font-weight: 500;
     padding: 0.35rem 0.65rem;
 }
 
-/* Footer */
 .footer {
     margin-top: auto;
     border-top: 1px solid #dee2e6;
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
     .card h2 {
         font-size: 2rem;
@@ -119,7 +112,6 @@ body {
     }
 }
 
-/* Alerts */
 .alert {
     border-radius: 8px;
     border-left: 4px solid;
@@ -129,12 +121,10 @@ body {
     border-left-color: var(--primary-color);
 }
 
-/* Loading states */
 .table tbody tr td {
     vertical-align: middle;
 }
 
-/* Status indicators */
 .bg-success {
     background-color: var(--success-color) !important;
 }
@@ -155,7 +145,6 @@ body {
     color: #996800 !important;
 }
 
-/* Card border colors */
 .border-primary {
     border-color: var(--primary-color) !important;
     border-width: 2px !important;
@@ -171,7 +160,6 @@ body {
     border-width: 2px !important;
 }
 
-/* Button styles */
 .btn-outline-primary:hover,
 .btn-outline-success:hover,
 .btn-outline-warning:hover {
@@ -179,7 +167,6 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Empty state */
 .text-center.py-5 {
     padding: 3rem 0;
 }
